@@ -418,18 +418,23 @@ function compliance(w){
 }
 const COMP_LABEL = {ok:'Dentro do planejado (80–120%)', warn:'Fora 50–79% ou 121–150%', bad:'Muito fora (<50% ou >150%)', miss:'Planejado e não feito', fut:'Planejado', free:'Feito sem planejamento'};
 
+// Forma ao começar o dia (CTL − ATL de ontem). A série do PMC usa CTL − ATL do próprio dia (Intervals);
+// só a linha de hoje traz tsb_start. Sem ela (dias passados), o valor do dia já é o próprio tsb.
+const tsbStart = p => (p && p.tsb_start != null) ? p.tsb_start : (p ? p.tsb : null);
+
 // ── VISÃO GERAL ──────────────────────────────────────────────────────
 function vGeral(){
   const a = A(), last = a.pmc[a.pmc.length-1], wk = pmcAt(a, addDays(last.d, -7));
   const cw = curWeek(a) || {};
   const races = nextRaces(a);
   const recent = a.workouts.filter(w => w.done && w.date > addDays(TODAY, -7)).slice().reverse();
-  const formTxt = last.tsb > 5 ? 'descansado' : last.tsb < -20 ? 'fadiga alta' : last.tsb < -10 ? 'em carga' : 'equilibrado';
+  const tsbIni = tsbStart(last);
+  const formTxt = tsbIni > 5 ? 'descansado' : tsbIni < -20 ? 'fadiga alta' : tsbIni < -10 ? 'em carga' : 'equilibrado';
   $('#view').innerHTML = `
   <div class="grid g4">
     <div class="card kpi"><div class="l">Fitness · CTL</div><div class="v" style="color:var(--ctl)">${fmtN(last.ctl,1)}</div><div class="s">${sign(wk ? last.ctl-wk.ctl : null)} em 7 dias${a.plan && a.plan.ctl_peak ? ` · pico-alvo ${a.plan.ctl_peak}` : ''}</div></div>
     <div class="card kpi"><div class="l">Fadiga · ATL</div><div class="v" style="color:var(--atl)">${fmtN(last.atl,1)}</div><div class="s">${sign(wk ? last.atl-wk.atl : null)} em 7 dias</div></div>
-    <div class="card kpi"><div class="l">Forma · TSB</div><div class="v" style="color:var(--tsb)">${sign(last.tsb)}</div><div class="s">${formTxt}</div></div>
+    <div class="card kpi"><div class="l">Forma · TSB <span title="CTL − ATL de ontem: como você começou o dia, antes do treino">(início do dia)</span></div><div class="v" style="color:var(--tsb)">${sign(tsbIni)}</div><div class="s">${formTxt}${last.partial && last.tsb_start != null ? ` · depois do treino de hoje: ${sign(last.tsb)} (Intervals)` : ''}</div></div>
     <div class="card kpi"><div class="l">Semana atual · TSS</div><div class="v">${fmtN(cw.tss)}</div><div class="s">planejado ${fmtN(cw.planned_tss)}${cw.target_tss ? ` · alvo do macro ${fmtN(cw.target_tss)}` : ''}${cw.week ? ` · sem. ${cw.week} (${WEEK_TYPE[cw.type]||cw.type})` : ''}</div></div>
   </div>
   <div class="grid g3 section">${races.slice(0,3).map(raceCard).join('') || '<div class="card muted">Nenhuma prova futura cadastrada no Supabase.</div>'}</div>
@@ -1374,7 +1379,7 @@ function vComp(){
   <div class="card"><h3>CTL — últimos 120 dias e projeção</h3><div class="chart-box"><canvas id="comp-ctl"></canvas></div>
     <div class="legend">${KEYS.map(k => `<span><i class="dot" style="background:${ATH_COLOR[k]}"></i>${esc(DB.athletes[k].short)}</span>`).join('')}<span>- - - projeção pelo plano</span></div></div>
   <div class="card section"><h3>% do alvo semanal cumprido</h3><div class="chart-box md"><canvas id="comp-pct"></canvas></div></div>
-  <div class="card section"><h3>Agora</h3><div class="tbl-wrap"><table><thead><tr><th>Atleta</th><th class="n">CTL</th><th class="n">ATL</th><th class="n">TSB</th><th class="n">TSS semana</th><th class="n">Alvo semana</th><th>Próxima prova A</th></tr></thead><tbody>${rows.map(r => { const ra = nextRaces(r.a).find(e => e.priority === 'A'); return `<tr><td><span class="dot" style="background:${ATH_COLOR[r.k]}"></span> ${esc(r.a.short)}</td><td class="n">${fmtN(r.l.ctl,1)}</td><td class="n">${fmtN(r.l.atl,1)}</td><td class="n">${sign(r.l.tsb)}</td><td class="n">${fmtN(r.cw.tss)}</td><td class="n">${fmtN(r.cw.target_tss)}</td><td>${ra ? `${esc(ra.name)} · ${daysBetween(TODAY, ra.date)} dias` : '—'}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="card section"><h3>Agora</h3><div class="tbl-wrap"><table><thead><tr><th>Atleta</th><th class="n">CTL</th><th class="n">ATL</th><th class="n">TSB (início do dia)</th><th class="n">TSS semana</th><th class="n">Alvo semana</th><th>Próxima prova A</th></tr></thead><tbody>${rows.map(r => { const ra = nextRaces(r.a).find(e => e.priority === 'A'); return `<tr><td><span class="dot" style="background:${ATH_COLOR[r.k]}"></span> ${esc(r.a.short)}</td><td class="n">${fmtN(r.l.ctl,1)}</td><td class="n">${fmtN(r.l.atl,1)}</td><td class="n">${sign(tsbStart(r.l))}</td><td class="n">${fmtN(r.cw.tss)}</td><td class="n">${fmtN(r.cw.target_tss)}</td><td>${ra ? `${esc(ra.name)} · ${daysBetween(TODAY, ra.date)} dias` : '—'}</td></tr>`; }).join('')}</tbody></table></div>
     <div class="note section">Compare tendências e % do plano, não valores absolutos: CTL e TSS dependem do FTP/limiar de cada um.</div></div>`;
   const endAll = KEYS.map(k => DB.athletes[k].projection || []).flat().map(p => p.d).sort().pop() || TODAY;
   const labels = []; for (let x = start; x <= endAll; x = addDays(x, 1)) labels.push(x);

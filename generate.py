@@ -159,8 +159,10 @@ def norm_pmc(raw, workouts):
         kc, ka = 1 - math.exp(-1 / 42), 1 - math.exp(-1 / 7)
         ctl = y["ctl"] + (tss - y["ctl"]) * kc
         atl = y["atl"] + (tss - y["atl"]) * ka
+        # tsb = CTL − ATL do PRÓPRIO dia (convenção do Intervals, igual ao resto da série e ao app);
+        # tsb_start = CTL − ATL de ontem = forma ao começar o dia, antes do treino (convenção do TP).
         rows.append({"d": TODAY.isoformat(), "tss": round(tss, 1), "ctl": round(ctl, 1), "atl": round(atl, 1),
-                     "tsb": round(y["ctl"] - y["atl"], 1), "partial": True})
+                     "tsb": round(ctl - atl, 1), "tsb_start": round(y["ctl"] - y["atl"], 1), "partial": True})
     return rows
 
 
