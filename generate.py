@@ -681,6 +681,10 @@ def build_history(key, tp_id, a_uuid, sb, api_id=None):
 
 
 # ── Montagem por atleta ───────────────────────────────────────────────
+class NoHistory(Exception):
+    """Atleta ativo sem nenhuma carga no Intervals: é pulado, os demais seguem."""
+
+
 def roster(sb):
     """Atletas do dashboard a partir de sb["athletes"] (já filtrados por supa.fetch:
     ativo + ID na fonte). Ordem: nome. Chave = slug do apelido (ou do 1º nome)."""
@@ -707,7 +711,9 @@ def build_athlete(key, cfg, sb, warnings):
     workouts = sorted((norm_workout(w) for w in tp.workouts(api_id, start, end)), key=lambda w: (w["date"], w["id"] or 0))
     pmc = norm_pmc(tp.performance(api_id, TODAY - timedelta(days=400), TODAY), workouts)
     if not pmc:
-        raise RuntimeError("PMC vazio no Intervals")
+        # Atleta recém-cadastrado, sem histórico no Intervals (ainda importando do Garmin):
+        # fica fora do dashboard até a 1ª carga aparecer, sem derrubar os outros atletas.
+        raise NoHistory(f"{cfg['short']}: sem CTL no Intervals ({api_id}) — histórico ainda não importado; fora do dashboard por enquanto")
     wellness = norm_wellness(tp.metrics(api_id, TODAY - timedelta(days=62), TODAY))  # 62 = base de 60 noites da SpO2 + folga se a última noite for de ontem/anteontem
     print(f"    {len(workouts)} treinos · PMC {len(pmc)} dias (CTL {pmc[-1]['ctl']}) · wellness {len(wellness)} dias")
     passports = build_passports(sb, a_uuid) if a_uuid else {}
@@ -764,9 +770,16 @@ def main():
               f"{len(sb['daily'])} análises diárias · {len(sb['weekly'])} semanais · {len(sb['cycles'])} ciclos encerrados")
         print("\n[2/3] Intervals.icu...")
         db = {"today": TODAY.isoformat(), "athletes": {}}
+        pending = []
         for key, cfg in athletes.items():
             print(f"\n  [{key.upper()}] {cfg['icu_id'] if DATA_SOURCE == 'intervals' else 'TP ' + str(cfg['tp_id'])}")
-            db["athletes"][key] = build_athlete(key, cfg, sb, warnings)
+            try:
+                db["athletes"][key] = build_athlete(key, cfg, sb, warnings)
+            except NoHistory as e:
+                print(f"    PULADO — {e}")
+                pending.append(str(e))
+        if not db["athletes"]:
+            raise supa.SupaError("nenhum atleta com histórico no Intervals — dashboard não gerado")
     except tp.TPAuthError as e:
         print(f"\n::error title=Intervals.icu — autenticação::{e}")
         print("index.html NÃO foi alterado.")
@@ -779,6 +792,8 @@ def main():
         print(f"\n::error title=Falha ao montar o dashboard::{type(e).__name__}: {e}")
         print("index.html NÃO foi alterado.")
         raise
+    for w in pending:
+        print(f"::warning title=Atleta sem histórico::{w}")
     for w in warnings:
         print(f"::warning title=Arquivos de lactato::{w}")
     db["warnings"] = warnings
