@@ -274,7 +274,7 @@ footer{margin-top:28px;color:var(--text3);font-size:12px;border-top:1px solid va
   </nav>
   <div id="warn"></div>
   <main id="view"></main>
-  <footer>Gerado em 04/12/2026 09:45 (Brasília) · PMC, treinos e wellness: Intervals.icu · plano macro, provas, passaportes e lactato: Supabase NPC · Atualização automática 2× por dia (GitHub Actions).</footer>
+  <footer>Gerado em 04/12/2026 10:01 (Brasília) · PMC, treinos e wellness: Intervals.icu · plano macro, provas, passaportes e lactato: Supabase NPC · Atualização automática 2× por dia (GitHub Actions).</footer>
 </div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modal-box"></div></div>
 
@@ -445,7 +445,7 @@ function vGeral(){
     <div class="legend"><span><i class="dot" style="background:var(--ctl)"></i>CTL (fitness)</span><span><i class="dot" style="background:var(--atl)"></i>ATL (fadiga)</span><span><i class="dot" style="background:var(--tsb)"></i>TSB (forma)</span><span><i class="dot" style="background:var(--tss)"></i>TSS diário</span><span>- - - projeção pelo planejado no Intervals e pelos alvos do macro</span></div>
   </div>
   <div class="grid g4 section">
-    ${['hrv','rhr','sleep','bb'].map(k => `<div class="card"><h3>${({hrv:'HRV',rhr:'FC de repouso',sleep:'Sono',bb:'Body Battery'})[k]} <span class="sub" id="wl-${k}-v"></span></h3><div class="chart-box sm"><canvas id="wl-${k}"></canvas></div></div>`).join('')}
+    ${['hrv','hrvt','rhr','sleep'].map(k => `<div class="card"><h3>${({hrv:'VFC (rMSSD) por noite',hrvt:'VFC · tendência 7 dias',rhr:'FC de repouso',sleep:'Sono'})[k]} <span class="sub" id="wl-${k}-v"></span></h3><div class="chart-box sm"><canvas id="wl-${k}"></canvas></div>${k==='hrvt' ? '<div class="sub" id="wl-hrvt-s" style="margin-top:6px"></div>' : ''}</div>`).join('')}
   </div>
   ${spo2Flag(a)}
   ${lastDailyCard(a)}
@@ -453,6 +453,7 @@ function vGeral(){
   $('#pmc-range').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.pmcRange = b.dataset.n === 'plan' ? 'plan' : +b.dataset.n; vGeral(); };
   drawPMC(a);
   drawWellness(a);
+  drawHrvTrend(a);
   bindWorkoutRows();
   document.querySelectorAll('.wlink').forEach(l => l.onclick = e => { e.preventDefault(); openWorkout(l.dataset.wid); });
 }
@@ -555,7 +556,7 @@ function drawPMC(a){
 }
 function drawWellness(a){
   const w = (a.wellness||[]).filter(x => x.d >= addDays(TODAY,-30));
-  const conf = {hrv:{c:'#4db87a',u:'ms',d:0}, rhr:{c:'#ef4444',u:'bpm',d:0}, sleep:{c:'#4a9eff',u:'h',d:1}, bb:{c:'#f5a623',u:'',d:0}};
+  const conf = {hrv:{c:'#4db87a',u:'ms',d:0}, rhr:{c:'#ef4444',u:'bpm',d:0}, sleep:{c:'#4a9eff',u:'h',d:1}};
   for (const k of Object.keys(conf)) {
     const pts = w.filter(x => x[k] != null);
     const el = $('#wl-' + k); if (!el) continue;
@@ -566,6 +567,50 @@ function drawWellness(a){
     charts['wl'+k] = new Chart(el, {type:'line', data:{labels: pts.map(x=>x.d), datasets:[{data: vals, borderColor: conf[k].c, backgroundColor: conf[k].c+'22', fill:true, pointRadius:1.5, borderWidth:1.5, tension:.25}]},
       options:{plugins:{tooltip:{callbacks:{title: it => ddmmyy(it[0].label)}}}, scales:{x:{ticks:{maxTicksLimit:5, callback(v){return ddmm(this.getLabelForValue(v));}}, grid:{display:false}}, y:{ticks:{maxTicksLimit:4}}}}});
   }
+}
+// VFC · tendência (método de Plews et al. 2012/2013 e Kiviniemi et al. 2007):
+// a VFC de UMA noite é ruidosa; o que orienta o treino é a MÉDIA MÓVEL DE 7 DIAS do ln(rMSSD)
+// comparada à faixa normal do próprio atleta = média ± 0,5 DP do ln(rMSSD) das noites dos
+// últimos 60 dias (mínimo 14 noites). Abaixo da faixa = recuperação comprometida; acima = ok
+// (acima por vários dias com FC de repouso subindo pode ser fadiga — ler junto da FC de repouso).
+// Média de 7 dias exige ≥ 3 noites na janela. Exibido em ms (exp do ln) para leitura.
+function drawHrvTrend(a){
+  const el = $('#wl-hrvt'); if (!el) return;
+  const all = (a.wellness||[]).filter(x => x.hrv != null && x.hrv > 0).sort((x,y) => x.d < y.d ? -1 : 1);
+  if (all.length < 3) { el.parentElement.innerHTML = '<div class="empty small">Sem VFC suficiente (mín. 3 noites)</div>'; return; }
+  const ln = all.map(x => ({d: x.d, v: Math.log(x.hrv)}));
+  const last = ln[ln.length-1].d;
+  const base = ln.filter(x => x.d >= addDays(last,-60) && x.d <= last).map(x => x.v);
+  const nB = base.length, MIN_B = 14;
+  let lo = null, hi = null;
+  if (nB >= MIN_B) {
+    const m = base.reduce((s,v)=>s+v,0)/nB;
+    const sd = Math.sqrt(base.reduce((s,v)=>s+(v-m)**2,0)/(nB-1));
+    lo = Math.exp(m - 0.5*sd); hi = Math.exp(m + 0.5*sd);
+  }
+  const pts = [];
+  for (const p of ln) {
+    if (p.d < addDays(TODAY,-30)) continue;
+    const win = ln.filter(x => x.d > addDays(p.d,-7) && x.d <= p.d).map(x => x.v);
+    if (win.length >= 3) pts.push({d: p.d, v: Math.exp(win.reduce((s,v)=>s+v,0)/win.length)});
+  }
+  if (!pts.length) { el.parentElement.innerHTML = '<div class="empty small">Sem VFC suficiente (mín. 3 noites em 7 dias)</div>'; return; }
+  const cur = pts[pts.length-1].v;
+  let st = '', col = '#4db87a';
+  if (lo == null) { st = `Calibrando a faixa normal: ${nB}/${MIN_B} noites`; col = '#8b90a0'; }
+  else if (cur < lo) { st = `Abaixo da faixa normal (${fmtN(lo)}–${fmtN(hi)} ms): recuperação comprometida`; col = '#ef4444'; }
+  else if (cur > hi) { st = `Acima da faixa normal (${fmtN(lo)}–${fmtN(hi)} ms): ler junto da FC de repouso`; col = '#f5a623'; }
+  else { st = `Dentro da faixa normal (${fmtN(lo)}–${fmtN(hi)} ms)`; }
+  $('#wl-hrvt-v').textContent = `média 7d ${fmtN(cur)} ms`;
+  const s = $('#wl-hrvt-s'); if (s) { s.textContent = st; s.style.color = col; }
+  const labels = pts.map(x => x.d);
+  const ds = [{data: pts.map(x => +x.v.toFixed(1)), borderColor: col, backgroundColor: col+'22', fill:false, pointRadius:2, borderWidth:2, tension:.25, order:1}];
+  if (lo != null) {
+    ds.push({data: labels.map(() => +hi.toFixed(1)), borderColor:'#4db87a55', borderDash:[4,3], borderWidth:1, pointRadius:0, fill:false, order:2});
+    ds.push({data: labels.map(() => +lo.toFixed(1)), borderColor:'#4db87a55', borderDash:[4,3], borderWidth:1, pointRadius:0, backgroundColor:'#4db87a18', fill:'-1', order:2});
+  }
+  charts.wlhrvt = new Chart(el, {type:'line', data:{labels, datasets: ds},
+    options:{plugins:{tooltip:{filter: it => it.datasetIndex === 0, callbacks:{title: it => ddmmyy(it[0].label), label: it => `média 7d ${fmtN(it.parsed.y)} ms`}}}, scales:{x:{ticks:{maxTicksLimit:5, callback(v){return ddmm(this.getLabelForValue(v));}}, grid:{display:false}}, y:{ticks:{maxTicksLimit:4}}}}});
 }
 // SpO2 noturna: só sinalizador de doença respiratória (não é métrica de recuperação).
 // MESMA regra da skill npc-daily-analysis (seção 2.1), com as mesmas janelas:
