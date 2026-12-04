@@ -5,7 +5,7 @@ Monta o dashboard a partir de DUAS fontes oficiais:
   Intervals.icu (secret INTERVALS_API_KEY) — FONTE ÚNICA desde 16/11/2026 (TP = legado)
     · PMC (CTL/ATL/TSB e carga diária — inclui a força que não sai na lista)
     · treinos planejados e realizados, com as métricas de cada um
-    · wellness (HRV, FC de repouso, sono, body battery, SpO2 como sinalizador)
+    · wellness (VFC + tendência 7d, FC de repouso, sono, SpO2 como sinalizador; Body Battery não é exibido)
     · arquivo .fit dos testes de lactato
 
   Supabase (usuário SÓ-LEITURA dashboard_reader, secret SUPABASE_READER_PASSWORD)
