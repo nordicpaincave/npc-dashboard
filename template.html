@@ -12,7 +12,7 @@
   --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.16);
   --text:#eef0f5;--text2:#9aa0b2;--text3:#6b7185;
   --ctl:#4a9eff;--atl:#f472b6;--tsb:#f5c542;--tss:#5b6478;
-  --swim:#4a9eff;--bike:#f5a623;--run:#4db87a;--strength:#9b8fff;--brick:#ff7c3a;--race:#ff5252;--other:#8b90a0;
+  --swim:#4a9eff;--bike:#f5a623;--run:#4db87a;--strength:#9b8fff;--brick:#ff7c3a;--race:#ff5252;--other:#8b90a0;--walk:#c2a878;--hike:#a5774e;
   --ok:#3fbf6f;--warn:#e6b422;--bad:#ff8a3d;--miss:#ef4444;
   --lt1:#3b82f6;--lt2:#f97316;--accent:#ff7c3a;
   --r:12px;
@@ -284,8 +284,8 @@ const DB = __NPC_DATA__;
 // Action gerou a página; usar só ela deixava o dashboard "parado" no dia anterior.
 const TODAY = (() => { try { return new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date()); } catch(e) { return DB.today; } })();
 const KEYS = Object.keys(DB.athletes);
-const SPORT_LABEL = {swim:'Natação',bike:'Bike',run:'Corrida',strength:'Força',brick:'Brick',race:'Prova',other:'Outro',dayoff:'Folga'};
-const SPORT_COLOR = {swim:'#4a9eff',bike:'#f5a623',run:'#4db87a',strength:'#9b8fff',brick:'#ff7c3a',race:'#ff5252',other:'#8b90a0',dayoff:'#555'};
+const SPORT_LABEL = {swim:'Natação',bike:'Bike',run:'Corrida',strength:'Força',brick:'Brick',race:'Prova',other:'Outro',dayoff:'Folga',walk:'Caminhada',hike:'Trilha'};
+const SPORT_COLOR = {swim:'#4a9eff',bike:'#f5a623',run:'#4db87a',strength:'#9b8fff',brick:'#ff7c3a',race:'#ff5252',other:'#8b90a0',dayoff:'#555',walk:'#c2a878',hike:'#a5774e'};
 const WEEK_TYPE = {load:'Carga',recovery:'Descarga',peak:'Pico',taper:'Polimento',race:'Prova',test:'Teste'};
 const PHASE_COLOR = {base:'#4a9eff',build:'#3fbf6f',peak:'#f5a623',taper:'#f472b6',recovery:'#9aa0b2',transition:'#9b8fff'};
 // cor por posição do atleta (lista vem do Supabase; nada fixo por nome)

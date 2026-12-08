@@ -26,6 +26,7 @@ _TYPE_ID = {
     "Ride": 2, "VirtualRide": 2, "GravelRide": 2, "MountainBikeRide": 2, "EBikeRide": 2, "TrackRide": 2,
     "Run": 3, "VirtualRun": 3, "TrailRun": 3, "Treadmill": 3,
     "Swim": 1, "OpenWaterSwim": 1,
+    "Walk": 40, "Hike": 41,   # 08/12/2026: caminhada e trilha com categoria própria (antes "other")
     "WeightTraining": 9, "Workout": 9, "Yoga": 9, "Pilates": 9,
 }
 

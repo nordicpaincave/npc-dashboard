@@ -51,7 +51,8 @@ FILES_DIR = "files"
 # IDs de tipo de treino do TP (tp_get_workout_types)
 SPORT = {1: "swim", 2: "bike", 8: "bike", 3: "run", 4: "brick", 6: "race",
          9: "strength", 29: "strength", 7: "dayoff", 13: "other", 5: "other",
-         10: "other", 11: "other", 12: "other", 100: "other"}
+         10: "other", 11: "other", 12: "other", 100: "other",
+         40: "walk", 41: "hike"}   # 40/41 = Walk/Hike do Intervals (npc/intervals.py)
 
 
 # ── Utilidades ────────────────────────────────────────────────────────
