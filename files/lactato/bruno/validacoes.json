@@ -69,16 +69,14 @@
     "sport": "bike",
     "title": "MLSS — 30 min a ~258 W",
     "kind": "mlss",
-    "validates": [
-      "lt2"
-    ],
+    "validates": [],
     "target": "250 W constantes (executado ~258 W)",
     "criterion": "Beneke: subida de no máximo 1,0 mmol/L entre o min 10 e o min 30, na mesma carga",
     "limit": 1.0,
     "verdict": "above",
     "verdict_label": "258 W acima do MLSS",
     "summary": "O lactato subiu 1,7 mmol/L (5,4 → 7,1) com a potência em 257–259 W: 258 W ficou acima do MLSS. Sem o Edge, a potência foi acompanhada no relógio, o que explica os +3% sobre o alvo de 250 W; a FC era óptica de pulso e ficou fora.",
-    "decision": "LT2 250 W mantido · 250 W não confirmado nem descartado · reteste a 245 W (feito em 17/12).",
+    "decision": "LT2 250 W mantido · teste acima do LT2 (só delimita a faixa; não muda o selo) · reteste a 245 W (feito em 17/12).",
     "issues": [
       "Potência ~258 W (alvo 250 W, +3%) — sem Edge, acompanhada no Forerunner 935",
       "Pausa da coleta de ~2,4 min (prescrito até 45 s)",

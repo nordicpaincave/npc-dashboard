@@ -392,7 +392,7 @@ def build_lactate(sb, athlete_uuid, athlete_key, tp_id, passports, warnings):
         })
     return {"tests": out, "discarded": discarded, "rest": rest, "docs": load_lactate_docs(athlete_key, warnings),
             "validations": build_validations(vals, athlete_key, passports, warnings),
-            "status": threshold_status(passports, athlete_key, warnings)}
+            "status": threshold_status(passports, athlete_key, warnings, out)}
 
 
 def load_validation_meta(athlete_key, warnings):
@@ -474,9 +474,11 @@ def build_validations(vals, athlete_key, passports, warnings):
     return out
 
 
-def threshold_status(passports, athlete_key, warnings):
+def threshold_status(passports, athlete_key, warnings, tests=None):
     """Situação de cada limiar (bike/corrida) no passaporte vigente: medido, validado em carga constante,
-    ajustado por carga constante ou estimado. A validação vem do validacoes.json (campo 'validates')."""
+    ajustado por carga constante ou estimado. A validação vem do validacoes.json (campo 'validates').
+    Só contam validações do mesmo dia ou depois do último teste incremental do esporte: um teste
+    incremental novo (ex.: R2) mede o limiar de novo e zera a validação anterior."""
     meta = load_validation_meta(athlete_key, warnings)
     out = {}
     for sport in ("bike", "run"):
@@ -487,9 +489,11 @@ def threshold_status(passports, athlete_key, warnings):
         src = cur["source"] or ""
         is_run = sport == "run"
         res = {"v": cur["v"], "from": cur["from"], "source": src}
+        last_inc = max((t.get("date") or "" for t in (tests or []) if t.get("sport") == sport), default="")
         for n in (1, 2):
             val = cur.get(f"lt{n}_pace") if is_run else cur.get(f"lt{n}_w")
-            vs = sorted([m for m in meta.values() if m.get("sport") == sport and f"lt{n}" in (m.get("validates") or [])],
+            vs = sorted([m for m in meta.values() if m.get("sport") == sport and f"lt{n}" in (m.get("validates") or [])
+                         and (m.get("date") or "") >= last_inc],
                         key=lambda m: m.get("date") or "")
             last = vs[-1] if vs else None
             if n == 1 and "lt1=ratio" in src:
