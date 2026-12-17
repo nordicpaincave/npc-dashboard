@@ -63,5 +63,73 @@
         "load": 13.57
       }
     ]
+  },
+  {
+    "date": "2026-11-30",
+    "sport": "bike",
+    "title": "MLSS — 30 min a ~258 W",
+    "kind": "mlss",
+    "validates": [
+      "lt2"
+    ],
+    "target": "250 W constantes (executado ~258 W)",
+    "criterion": "Beneke: subida de no máximo 1,0 mmol/L entre o min 10 e o min 30, na mesma carga",
+    "limit": 1.0,
+    "verdict": "above",
+    "verdict_label": "258 W acima do MLSS",
+    "summary": "O lactato subiu 1,7 mmol/L (5,4 → 7,1) com a potência em 257–259 W: 258 W ficou acima do MLSS. Sem o Edge, a potência foi acompanhada no relógio, o que explica os +3% sobre o alvo de 250 W; a FC era óptica de pulso e ficou fora.",
+    "decision": "LT2 250 W mantido · 250 W não confirmado nem descartado · reteste a 245 W (feito em 17/12).",
+    "issues": [
+      "Potência ~258 W (alvo 250 W, +3%) — sem Edge, acompanhada no Forerunner 935",
+      "Pausa da coleta de ~2,4 min (prescrito até 45 s)",
+      "Aquecimento de 15 min (prescrito 20)",
+      "FC óptica de pulso — não usada"
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 10,
+        "load": 259
+      },
+      {
+        "from": 10,
+        "to": 30,
+        "load": 257
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
+    "sport": "bike",
+    "title": "MLSS — 30 min a 245 W",
+    "kind": "mlss",
+    "validates": [
+      "lt2"
+    ],
+    "target": "245 W constantes (máx. 248 W)",
+    "criterion": "Beneke: subida de no máximo 1,0 mmol/L entre o min 10 e o min 30, na mesma carga",
+    "limit": 1.0,
+    "verdict": "ok",
+    "verdict_label": "LT2 confirmado",
+    "summary": "Lactato 2,6 no min 10 e 3,3 no min 30 a 248–249 W: subida de 0,7 mmol/L, dentro do critério — estado estável. Com o 258 W de 30/11 (+1,7), o MLSS fica entre 249 e 258 W; interpolando, a subida de 1,0 cairia em ~252 W, dentro da resolução do método (±10 W). FC média 158 no bloco de 20 min (cinta), 160 nos últimos 10 min.",
+    "decision": "LT2 250 W confirmado · zonas do passaporte v9 mantidas · FC do LT2 158 bpm medida em carga constante (cinta) · revisão no R2 de 27/01/2027 (se apontar ≥ 255 W, MLSS a 255 W antes de subir).",
+    "hr_ref": 158,
+    "issues": [
+      "Potência 248–249 W (alvo 245 W, teto 248 W): o resultado vale para ~248 W",
+      "Parada de ~1 min na coleta do min 10",
+      "~4 min acima de 205 W no aquecimento (subidas do trajeto)"
+    ],
+    "segments": [
+      {
+        "from": 0,
+        "to": 10,
+        "load": 248
+      },
+      {
+        "from": 10,
+        "to": 30,
+        "load": 249
+      }
+    ]
   }
 ]
